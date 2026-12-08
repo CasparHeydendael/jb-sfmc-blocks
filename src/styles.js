@@ -6,6 +6,7 @@ import { tokens } from './tokens.js';
 
 const { color, dark, font, type, breakpoint, gutter, stackGap } = tokens;
 
+/** @param {Record<string, { m: { size: number, lh: number } }>} group @param {string} prefix */
 const sizeRules = (group, prefix) => Object.entries(group)
   .map(([k, v]) => `.jb-${prefix}-${k}{font-size:${v.m.size}px!important;line-height:${v.m.lh}px!important}`)
   .join('');
@@ -18,6 +19,8 @@ export const coreCss = [
   'a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font-size:inherit!important;font-family:inherit!important;font-weight:inherit!important;line-height:inherit!important}',
   '#MessageViewBody a{color:inherit;text-decoration:none;font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit}',
   'u+.jb-body a{color:inherit;text-decoration:none;font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit}',
+  // Links typed into AMPscript text values arrive unstyled: text colour, underlined (inline styles still win)
+  '.jb-text a{color:inherit;text-decoration:underline}',
 ].join('');
 
 // Mobile layout
@@ -37,9 +40,18 @@ export const responsiveCss = `@media screen and (max-width:${breakpoint}px){`
   + sizeRules(type.subheading, 'subheading')
   + '.jb-hide-m{display:none!important;max-height:0!important;overflow:hidden!important}'
   + '.jb-show-m{display:block!important;max-height:none!important;overflow:visible!important}'
-  + '.jb-nav-link{font-size:10px!important;letter-spacing:1px!important}'
-  + '.jb-stack-rule{border-right:0!important;border-bottom:1px solid ' + tokens.color.rule + '!important;padding:0 0 20px 0!important;margin-bottom:20px!important}'
-  + '.jb-quote-mark{width:24px!important}'
+  // Component-specific mobile values from the approved Figma mobile frames
+  + `.jb-nav-link{font-size:${type.nav.m}px!important}`
+  + '.jb-nav{max-width:252px!important}'
+  + '.jb-hdr .jb-px{padding-top:15px!important;padding-bottom:15px!important}'
+  + '.jb-hdr-nav .jb-px{padding:23px 26px!important}'
+  + '.jb-ftr .jb-px{padding-left:37px!important;padding-right:37px!important}'
+  + '.jb-div-line .jb-px{padding:25px 22px!important}'
+  + '.jb-div-mono .jb-px{padding:10px 21px!important}.jb-div-mono .jb-img{max-width:32px!important}'
+  + '.jb-pbody{font-size:14px!important;line-height:26px!important}'
+  + '.jb-score{font-size:20px!important;line-height:24px!important}'
+  + '.jb-stack-rule{border-right:0!important;padding:0 0 10px 0!important}'
+  + '.jb-quote-mark{max-width:30px!important}'
   + '}';
 
 // Licensed brand web fonts, wrapped in @media screen so classic Outlook ignores them

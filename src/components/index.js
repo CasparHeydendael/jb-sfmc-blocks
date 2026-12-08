@@ -7,8 +7,10 @@ import { cardSamples } from './cards.js';
 import { productSamples } from './product.js';
 import { editorialSamples } from './editorial.js';
 
+/** @type {Record<string, import('../types').ComponentDef<any>>} */
 export const components = { ...fixedSamples, ...basicsSamples, ...cardSamples, ...productSamples, ...editorialSamples };
 
+/** @type {Record<string, string>} */
 export const layers = {
   L1: 'Fixed frame',
   L2: 'Typography',
@@ -21,4 +23,5 @@ export const layers = {
   L9: 'Action & service',
 };
 
+/** @param {string} id @param {unknown} data */
 export const renderComponent = (id, data) => components[id].render(data);

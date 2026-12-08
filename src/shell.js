@@ -8,10 +8,12 @@ import { escapeText } from './primitives.js';
 const { color, width } = tokens;
 
 // Fills the inbox preview after the preheader so body copy doesn't leak in
-const previewFiller = '&#847;&zwnj;&nbsp;'.repeat(50);
+// Real characters, not entities: the auto-generated plain-text part copies entities literally
+const previewFiller = '\u034F\u200C\u00A0'.repeat(50);
 
 // In 'sfmc' mode a region is an empty Content Builder slot; its default content travels in the
 // asset's `slots` object (see sfmcTemplateAsset).
+/** @param {string} mode @param {string} key @param {string} label @param {string} html */
 function region(mode, key, label, html) {
   if (mode !== 'sfmc') return html;
   return `<div data-type="slot" data-key="${key}" data-label="${label}"></div>`;
@@ -19,7 +21,9 @@ function region(mode, key, label, html) {
 
 // Content Builder template asset (POST /asset/v1/content/assets). Header and footer arrive as
 // default HTML blocks; the footer slot is locked so legal and unsubscribe content can't be removed.
+/** @param {{ name: string, categoryId: number, header: string, footer: string }} o */
 export function sfmcTemplateAsset({ name, categoryId, header, footer }) {
+  /** @param {string} key @param {string} html @param {boolean} locked */
   const slot = (key, html, locked) => ({
     content: html ? `<div data-type="block" data-key="${key}-default"></div>` : '',
     design: '<p style="font-family:Arial;color:#999;font-size:12px;text-align:center;padding:24px;margin:0;border:1px dashed #ccc;">Drop J&amp;B blocks here</p>',
@@ -35,9 +39,16 @@ export function sfmcTemplateAsset({ name, categoryId, header, footer }) {
   };
 }
 
+/**
+ * @param {{ mode?: 'static' | 'sfmc', title?: string, preheader?: string, lang?: string, header?: string, body?: string, footer?: string }} o
+ */
 export function renderShell({ mode = 'static', title = 'Justerini & Brooks', preheader = '', lang = 'en', header = '', body = '', footer = '' }) {
   // SFMC injects the Content Builder preheader field itself; only add one for static builds.
   const pre = mode === 'static' && preheader ? escapeText(preheader) : '';
+  // Web fonts: hidden from classic Outlook, which would otherwise fall back to Times New Roman
+  const fontLink = tokens.webFontHref
+    ? `<!--[if !mso]><!--><link href="${tokens.webFontHref.replace(/&/g, '&amp;')}" rel="stylesheet" type="text/css"><!--<![endif]-->\n`
+    : '';
   const styles = styleBlocks.filter(Boolean).map((css) => `<style>${css}</style>`).join('\n');
 
   return `<!DOCTYPE html>
@@ -54,7 +65,7 @@ export function renderShell({ mode = 'static', title = 'Justerini & Brooks', pre
 <noscript><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
 <style>${msoCss}</style>
 <![endif]-->
-${styles}
+${fontLink}${styles}
 </head>
 <body class="jb-body" style="margin:0;padding:0;width:100%;background-color:${color.page};">
 ${mode === 'sfmc' ? '<custom name="opencounter" type="tracking"/>\n' : ''}<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;" aria-hidden="true">${pre}${previewFiller}</div>
